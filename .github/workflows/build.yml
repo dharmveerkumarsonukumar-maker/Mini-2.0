@@ -1,26 +1,17 @@
-name: Build Android APK
+name: Build APK
 on: [push]
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Build with Buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
         with:
-          python-version: '3.10'
-      - name: Install Buildozer
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip install buildozer cython==0.29.33
-      - name: Configure and Build APK
-        run: |
-          yes | buildozer init
-          sed -i 's/^requirements = .*/requirements = python3,kivy,groq,pyjnius,requests,certifi,urllib3,idna,charset-normalizer,pydantic,typing-extensions,anyio,sniffio,httpx,httpcore,h11,distro/g' buildozer.spec
-          sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET, RECORD_AUDIO, CAMERA, CALL_PHONE, ANSWER_PHONE_CALLS, MODIFY_AUDIO_SETTINGS, READ_PHONE_STATE/g' buildozer.spec
-          yes | buildozer -v android debug
+          command: buildozer android debug
+          buildozer_version: stable
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: my-ai-apk
+          name: package
           path: bin/*.apk
